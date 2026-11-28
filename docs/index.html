@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>口コミ分析ダッシュボード</title>
+  <meta name="description" content="口コミを不満の種類ごとに分類し、どんな不満が多いか・増えているかをグラフで確認できる画面です。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>口コミ分析ダッシュボード</h1>
+      <p class="updated" id="updated">読み込み中…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="banner" id="sample-banner" hidden>
+      表示中の口コミは<strong>架空のサンプル</strong>です。商品名も文章も、実在の商品や購入者のものではありません。
+    </p>
+    <p class="banner" id="no-data" hidden>
+      まだ口コミがありません。CSVを読み込むと、ここに分析の結果が表示されます。
+    </p>
+    <p class="banner banner-warn" id="load-error" hidden>
+      データを読み込めませんでした。時間をおいて再読み込みしてください。
+    </p>
+
+    <div id="content" hidden>
+      <section class="summary-box" aria-labelledby="summary-title">
+        <h2 id="summary-title">全体のまとめ</h2>
+        <ul id="summary"></ul>
+      </section>
+
+      <section class="controls" aria-label="表示の切り替え">
+        <div class="controls-right">
+          <label class="period"><span>商品</span><select id="product"><option value="">すべての商品</option></select></label>
+          <label class="period"><span>期間</span>
+            <select id="period">
+              <option value="3">直近3か月</option>
+              <option value="6" selected>直近6か月</option>
+              <option value="0">すべて</option>
+            </select>
+          </label>
+        </div>
+        <a class="button" href="data/classified.csv" download="reviews-classified.csv">分類結果をCSVで保存</a>
+      </section>
+
+      <section class="tiles" aria-label="選んだ範囲のまとめ">
+        <div class="tile"><span class="tile-label">口コミ</span><span class="tile-value" id="tile-total">–</span></div>
+        <div class="tile"><span class="tile-label">平均の評価</span><span class="tile-value" id="tile-average">–</span></div>
+        <div class="tile"><span class="tile-label">不満の割合</span><span class="tile-value" id="tile-rate">–</span></div>
+        <div class="tile"><span class="tile-label">いちばん多い不満</span><span class="tile-value text" id="tile-top">–</span></div>
+      </section>
+
+      <div class="panels">
+        <section class="panel" aria-labelledby="chart-category-title">
+          <h2 id="chart-category-title">不満の種類</h2>
+          <p class="hint">不満と判定した口コミを、内容ごとに数えたものです。1件が複数の種類に入ることがあります。</p>
+          <div class="chart-box"><canvas id="chart-category" role="img"></canvas></div>
+        </section>
+
+        <section class="panel" aria-labelledby="chart-rating-title">
+          <h2 id="chart-rating-title">評価の内訳</h2>
+          <p class="hint" id="rating-hint"></p>
+          <div class="chart-box"><canvas id="chart-rating" role="img"></canvas></div>
+        </section>
+
+        <section class="panel wide" aria-labelledby="chart-month-title">
+          <h2 id="chart-month-title">月ごとの不満の件数</h2>
+          <p class="hint">どの種類の不満が、いつ増えたかを確認できます。</p>
+          <div class="chart-box tall"><canvas id="chart-month" role="img"></canvas></div>
+        </section>
+
+        <section class="panel wide" aria-labelledby="voices-title">
+          <h2 id="voices-title">不満の声</h2>
+          <p class="hint">種類を選ぶと、その内容の口コミを新しい順に表示します。</p>
+          <div class="voices-head chips" id="voice-tabs" role="group" aria-label="不満の種類の切り替え"></div>
+          <div id="voices"></div>
+          <button type="button" class="chip more" id="more" hidden>もっと見る</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>分類は、あらかじめ決めた言葉が口コミに含まれるかどうかで行っています。文脈までは読み取れないため、最終的な判断は実際の口コミを読んで行ってください。</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+          integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
+          crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>

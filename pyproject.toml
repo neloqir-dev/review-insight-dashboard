@@ -1,0 +1,13 @@
+[project]
+name = "review-insight-dashboard"
+version = "1.0.0"
+description = "口コミを不満の種類ごとに分類し、傾向をグラフで確認できるようにする"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

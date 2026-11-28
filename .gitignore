@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+trial/
+
+# 本物の口コミを誤って公開しないための設定。
+# input の中身は、初期状態ではGitに含めません。
+input/*
+!input/.gitkeep
