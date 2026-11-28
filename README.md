@@ -177,8 +177,8 @@ pytest
 
 「自社の商品に合わせた分類にしたい」「AIで文脈まで読み取って分類・要約したい」「問い合わせメールやアンケートも同じ形で分析したい」といったご相談を承ります。
 
-- 連絡先: `(ここに連絡先を記載)`
-- クラウドソーシングのプロフィール: `(ここにURLを記載)`
+- 連絡先: [info@neloqir.com](mailto:info@neloqir.com)
+- ほかの作品: [https://neloqir-dev.github.io/](https://neloqir-dev.github.io/)
 
 ## ライセンス
 
