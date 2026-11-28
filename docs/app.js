@@ -346,6 +346,9 @@
     renderSummary(summary);
     bindControls();
     render();
+    document.dispatchEvent(new CustomEvent("app:ready", { detail: {
+      reviews: state.reviews, categories: state.categories, color: color, mode: summary.mode
+    } }));
   }).catch(function (error) {
     console.error(error);
     document.getElementById("updated").textContent = "";
