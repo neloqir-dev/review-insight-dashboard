@@ -4,13 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>口コミ分析ダッシュボード</title>
-  <meta name="description" content="口コミを不満の種類ごとに分類し、どんな不満が多いか・増えているかをグラフで確認できる画面です。">
-  <link rel="icon" href="data:,">
+  <meta name="description" content="口コミを、決めた言葉のルールで種類ごとに分け、どんな不満が多いか・増えているかを確認できる画面です。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 5h24v16H14l-7 6v-6H4z' fill='%233d1e4f'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <header class="voice-head">
@@ -22,97 +21,146 @@
 
   <main class="wrap">
     <p class="banner" id="sample-banner" hidden>
-      表示中の口コミは<strong>架空のサンプル</strong>です。商品名も文章も、実在の商品や購入者のものではありません。
+      表示中の口コミは<strong>架空のサンプル</strong>です。商品名・内容は実在のものではありません。
     </p>
-    <p class="banner" id="no-data" hidden>
-      まだ口コミがありません。CSVを読み込むと、ここに分析の結果が表示されます。
-    </p>
-    <p class="banner banner-warn" id="load-error" hidden>
-      データを読み込めませんでした。時間をおいて再読み込みしてください。
-    </p>
+    <p class="banner" id="no-data" hidden>まだ口コミがありません。CSVを置いて集計すると、ここに結果が表示されます。</p>
+    <p class="banner banner-warn" id="load-error" hidden>データを読み込めませんでした。時間をおいて再読み込みしてください。</p>
 
     <div id="content" hidden>
-      <section class="sorter" id="sorter" aria-labelledby="sorter-title">
-        <div class="sorter-head">
-          <h2 id="sorter-title">口コミを仕分けていく様子</h2>
-          <button type="button" class="sorter-button" id="sorter-again">もう一度見る</button>
+      <section class="scope" aria-label="集計の対象">
+        <label class="pick"><span>商品</span>
+          <select id="product"><option value="">すべての商品</option></select>
+        </label>
+        <div class="period" role="group" aria-label="期間">
+          <button type="button" data-period="0" aria-pressed="true">すべて</button>
+          <button type="button" data-period="90" aria-pressed="false">直近90日</button>
+          <button type="button" data-period="30" aria-pressed="false">直近30日</button>
         </div>
-        <div class="sorter-body">
-          <div class="incoming">
-            <p class="incoming-label" id="incoming-label">届いた口コミ</p>
-            <div class="bubble" id="incoming-bubble" aria-live="polite"><p id="incoming-text"></p><div class="bubble-tags" id="incoming-tags"></div></div>
+        <a class="button-plain" href="data/classified.csv" download="reviews-classified.csv">分類した結果をCSVで保存</a>
+      </section>
+
+      <section class="overview" aria-labelledby="overview-title">
+        <h2 class="sr-only" id="overview-title">全体のまとめ</h2>
+        <div class="score">
+          <p class="score-label">星の平均</p>
+          <p class="score-value"><span id="average">–</span><small>/ 5</small></p>
+          <p class="score-count" id="score-count"></p>
+          <p class="score-bad"><span>不満の口コミ</span><b id="bad-count"></b><small id="bad-percent"></small></p>
+        </div>
+        <div class="stars">
+          <h3>星の内訳</h3>
+          <ul id="star-bars"></ul>
+          <p class="hint">棒を押すと、下の一覧をその星だけにしぼります。</p>
+        </div>
+      </section>
+
+      <dl class="terms" id="terms" aria-label="集計の決まり"></dl>
+      <ul class="digest" id="digest" aria-label="全体の傾向"></ul>
+
+      <section class="boxes" aria-labelledby="boxes-title">
+        <h2 id="boxes-title">不満の種類</h2>
+        <p class="section-note">口コミの中の言葉をもとに、種類ごとに分けています。1件の口コミが、複数の種類に入ることがあります。行を押すと、下の一覧をその種類だけにしぼります。</p>
+        <div class="table-wrap">
+          <table class="cats">
+            <thead>
+              <tr>
+                <th scope="col" class="rank">順</th>
+                <th scope="col">種類</th>
+                <th scope="col" class="num">不満</th>
+                <th scope="col" class="bar-col">不満にしめる割合</th>
+                <th scope="col" class="num">良い</th>
+                <th scope="col" class="num" id="change-head">前の期間から</th>
+                <th scope="col" class="sample-col">いちばん新しい不満の声</th>
+              </tr>
+            </thead>
+            <tbody id="cat-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="trend" aria-labelledby="trend-title">
+        <h2 id="trend-title">月ごとの推移</h2>
+        <p class="section-note" id="trend-note"></p>
+        <div class="chart-box"><canvas id="chart-month" role="img"></canvas></div>
+        <div class="table-wrap">
+          <table class="months" id="month-table"></table>
+        </div>
+      </section>
+
+      <section class="voices" aria-labelledby="voices-title">
+        <div class="voices-head">
+          <h2 id="voices-title">口コミ</h2>
+          <p class="voices-count" id="voices-count" aria-live="polite"></p>
+        </div>
+
+        <div class="filters">
+          <div class="seg" role="group" aria-label="良いか不満か" id="sentiment">
+            <button type="button" data-sentiment="all" aria-pressed="false">すべて</button>
+            <button type="button" data-sentiment="bad" aria-pressed="true">不満</button>
+            <button type="button" data-sentiment="good" aria-pressed="false">良い</button>
           </div>
-          <ul class="bins" id="bins" aria-label="種類ごとの件数"></ul>
-        </div>
-        <p class="sorter-note" id="sorter-note"></p>
-      </section>
-
-      <section class="summary-box" aria-labelledby="summary-title">
-        <h2 id="summary-title">全体のまとめ</h2>
-        <ul id="summary"></ul>
-      </section>
-
-      <section class="controls" aria-label="表示の切り替え">
-        <div class="controls-right">
-          <label class="period"><span>商品</span><select id="product"><option value="">すべての商品</option></select></label>
-          <label class="period"><span>期間</span>
-            <select id="period">
-              <option value="3">直近3か月</option>
-              <option value="6" selected>直近6か月</option>
-              <option value="0">すべて</option>
+          <div class="star-chips" role="group" aria-label="星でしぼる" id="star-chips"></div>
+          <div class="search">
+            <label class="sr-only" for="search">口コミの中の言葉でさがす</label>
+            <input id="search" type="search" placeholder="口コミの中の言葉でさがす" autocomplete="off">
+          </div>
+          <label class="pick"><span>並べ方</span>
+            <select id="sort">
+              <option value="newest">新しい順</option>
+              <option value="low">星の少ない順</option>
+              <option value="high">星の多い順</option>
             </select>
           </label>
         </div>
-        <a class="button" href="data/classified.csv" download="reviews-classified.csv">分類結果をCSVで保存</a>
+        <div class="cat-chips" role="group" aria-label="種類でしぼる" id="cat-chips"></div>
+
+        <ul class="voice-list" id="voice-list"></ul>
+        <p class="empty" id="empty" hidden>当てはまる口コミはありません。しぼり込みを変えてください。</p>
+
+        <nav class="pager" id="pager" aria-label="ページ送り">
+          <label class="pick"><span>1ページに</span>
+            <select id="size"><option value="10">10件</option><option value="20">20件</option><option value="50">50件</option></select>
+          </label>
+          <div class="pager-buttons" id="pager-buttons"></div>
+        </nav>
       </section>
 
-      <section class="tiles" aria-label="選んだ範囲のまとめ">
-        <div class="tile"><span class="tile-label">口コミ</span><span class="tile-value" id="tile-total">–</span></div>
-        <div class="tile"><span class="tile-label">平均の評価</span><span class="tile-value" id="tile-average">–</span></div>
-        <div class="tile"><span class="tile-label">不満の割合</span><span class="tile-value" id="tile-rate">–</span></div>
-        <div class="tile"><span class="tile-label">いちばん多い不満</span><span class="tile-value text" id="tile-top">–</span></div>
+      <section class="try" aria-labelledby="try-title">
+        <h2 id="try-title">分け方をためす</h2>
+        <p class="section-note">口コミを書いて星を選ぶと、どの言葉に当たって、どの種類に入るかを、その場で確かめられます。入力した内容は、どこにも送信されません。</p>
+        <div class="try-grid">
+          <div>
+            <label class="try-label" for="try-text">口コミの文</label>
+            <textarea id="try-text" rows="4">箱がつぶれて届きました。問い合わせの返信も遅く、残念です。</textarea>
+            <div class="try-stars" role="group" aria-label="星の数" id="try-stars"></div>
+          </div>
+          <div class="try-result" aria-live="polite">
+            <p class="try-verdict" id="try-verdict"></p>
+            <p class="try-marked" id="try-marked"></p>
+            <ul class="try-cats" id="try-cats"></ul>
+            <p class="hint" id="try-hint"></p>
+          </div>
+        </div>
+        <details class="rules">
+          <summary>分け方の決まり(どの言葉で、どの種類に入れるか)</summary>
+          <dl id="rules-list"></dl>
+          <p class="hint">決まりは設定ファイルに書いてあり、商品に合わせて言葉を足したり減らしたりできます。文の意味を読み取っているわけではないので、「遅くなかった」のような打ち消しも、言葉が含まれていれば当たります。</p>
+        </details>
       </section>
-
-      <div class="panels">
-        <section class="panel" aria-labelledby="chart-category-title">
-          <h2 id="chart-category-title">不満の種類</h2>
-          <p class="hint">不満と判定した口コミを、内容ごとに数えたものです。1件が複数の種類に入ることがあります。</p>
-          <div class="chart-box"><canvas id="chart-category" role="img"></canvas></div>
-        </section>
-
-        <section class="panel" aria-labelledby="chart-rating-title">
-          <h2 id="chart-rating-title">評価の内訳</h2>
-          <p class="hint" id="rating-hint"></p>
-          <div class="chart-box"><canvas id="chart-rating" role="img"></canvas></div>
-        </section>
-
-        <section class="panel wide" aria-labelledby="chart-month-title">
-          <h2 id="chart-month-title">月ごとの不満の件数</h2>
-          <p class="hint">どの種類の不満が、いつ増えたかを確認できます。</p>
-          <div class="chart-box tall"><canvas id="chart-month" role="img"></canvas></div>
-        </section>
-
-        <section class="panel wide" aria-labelledby="voices-title">
-          <h2 id="voices-title">不満の声</h2>
-          <p class="hint">種類を選ぶと、その内容の口コミを新しい順に表示します。</p>
-          <div class="voices-head chips" id="voice-tabs" role="group" aria-label="不満の種類の切り替え"></div>
-          <div id="voices"></div>
-          <button type="button" class="chip more" id="more" hidden>もっと見る</button>
-        </section>
-      </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>分類は、あらかじめ決めた言葉が口コミに含まれるかどうかで行っています。文脈までは読み取れないため、最終的な判断は実際の口コミを読んで行ってください。</p>
+      <p>分類は、あらかじめ決めた言葉が含まれているかどうかで行っています。AIによる要約や、気持ちの読み取りは行っていません。口コミの自動収集も行っていません。</p>
     </div>
   </footer>
 
+  <noscript><p class="banner">この画面は、JavaScriptを有効にすると表示されます。</p></noscript>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
           integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
           crossorigin="anonymous"></script>
+  <script src="logic.js"></script>
   <script src="app.js"></script>
-  <script src="demo.js"></script>
 </body>
 </html>

@@ -67,6 +67,9 @@ def run(args: argparse.Namespace) -> int:
                 "skipped": skipped,
                 "categories": rules.names,
                 "complaint_max_rating": rules.complaint_max_rating,
+                # 画面で「どの言葉に当たって、その分類になったか」を示すため、分類の決まりも残す
+                "rules": [{"name": c.name, "keywords": list(c.keywords)} for c in rules.categories],
+                "negative_words": list(rules.negative_words),
                 **dataclasses.asdict(summary),
             },
             ensure_ascii=False,
