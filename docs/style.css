@@ -157,7 +157,7 @@ thead th { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--ink); font-si
 }
 .cat-name:hover { background: var(--tint); }
 .cat-name[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.cats tbody th small { display: block; margin-top: 0.15rem; font-size: 0.6875rem; color: var(--muted); }
+.cats tbody th small { display: block; margin-top: 0.15rem; font-size: 0.75rem; color: var(--muted); }
 .cat.is-selected { background: var(--tint); }
 .cat.is-other .cat-name { border-style: dashed; }
 .cats .bad { font-weight: 700; color: var(--bad); }
@@ -179,7 +179,7 @@ mark { padding: 0 0.1em; background: linear-gradient(transparent 55%, var(--mark
 .months th, .months td { padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
 .months th[scope="row"] { text-align: left; color: var(--muted); }
 .months tr:last-child th, .months tr:last-child td { border-bottom: 0; }
-.months small { margin-left: 0.35rem; font-size: 0.6875rem; }
+.months small { margin-left: 0.35rem; font-size: 0.75rem; }
 
 /* ---------- 口コミの一覧 ---------- */
 .voices-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
@@ -219,7 +219,7 @@ mark { padding: 0 0.1em; background: linear-gradient(transparent 55%, var(--mark
 .is-good .voice-kind { background: var(--good-pale); color: var(--good); }
 .voice-text { margin-top: 0.35rem; font-size: 0.875rem; line-height: 1.6; overflow-wrap: anywhere; }
 .voice-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
-.tag { padding: 0 0.5rem; border: 1px solid var(--ink); border-radius: 0.7rem 0.7rem 0.7rem 0.1rem; font-size: 0.6875rem; line-height: 1.7; white-space: nowrap; }
+.tag { padding: 0 0.5rem; border: 1px solid var(--ink); border-radius: 0.7rem 0.7rem 0.7rem 0.1rem; font-size: 0.75rem; line-height: 1.7; white-space: nowrap; }
 .tag-other { border-style: dashed; color: var(--muted); }
 .link { padding: 0.2rem 0; border: 0; background: none; color: var(--ink); font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .empty { margin-top: 1rem; padding: 1.25rem; border: 1px dashed var(--muted); color: var(--muted); }
@@ -291,4 +291,10 @@ mark { padding: 0 0.1em; background: linear-gradient(transparent 55%, var(--mark
   .filters .pick { flex: 1 1 100%; }
   .filters .pick select { flex: 1; min-width: 0; }
   .rules dl div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* スマートフォンでは、押す部品・入力欄の高さを44px以上にそろえる */
+@media (max-width: 48rem) {
+  button, select, a.button,
+  input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]) { min-height: 2.75rem !important; }
 }
